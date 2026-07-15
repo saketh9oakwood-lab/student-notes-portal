@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>College Notes Sharing Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --bg2: #111827;
+    --bg3: #1a2235;
+    --bg4: #1f2d42;
+    --accent: #4f8ef7;
+    --accent2: #7c5cfc;
+    --accent3: #22d3a5;
+    --text: #e8edf8;
+    --text2: #9aa3b8;
+    --text3: #5a6478;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --danger: #ef4444;
+    --success: #22c55e;
+    --warning: #f59e0b;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --radius-lg: 18px;
+    --shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Sora',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; overflow-x:hidden; }
+  
+  /* SCROLLBAR */
+  ::-webkit-scrollbar{width:6px;height:6px}
+  ::-webkit-scrollbar-track{background:var(--bg2)}
+  ::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:3px}
+
+  /* AUTH SCREEN */
+  #auth-screen {
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background: radial-gradient(ellipse at 30% 20%, rgba(79,142,247,0.12) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 80%, rgba(124,92,252,0.1) 0%, transparent 60%),
+                var(--bg);
+    padding:1rem;
+  }
+  .auth-card {
+    background:var(--bg2);
+    border:1px solid var(--border2);
+    border-radius:var(--radius-lg);
+    padding:2.5rem 2rem;
+    width:100%;max-width:420px;
+    box-shadow:var(--shadow);
+  }
+  .auth-logo {
+    text-align:center;margin-bottom:2rem;
+  }
+  .auth-logo .icon-wrap {
+    width:64px;height:64px;border-radius:16px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    display:inline-flex;align-items:center;justify-content:center;
+    font-size:28px;margin-bottom:0.75rem;
+  }
+  .auth-logo h1 { font-size:1.3rem;font-weight:700;color:var(--text); }
+  .auth-logo p { font-size:0.8rem;color:var(--text2);margin-top:0.25rem; }
+  .tab-row { display:flex;gap:4px;background:var(--bg3);border-radius:var(--radius-sm);padding:4px;margin-bottom:1.5rem; }
+  .tab-btn { flex:1;padding:0.5rem;border:none;background:transparent;color:var(--text2);font-family:'Sora',sans-serif;font-size:0.85rem;font-weight:500;border-radius:6px;cursor:pointer;transition:all 0.2s; }
+  .tab-btn.active { background:var(--accent);color:#fff; }
+  .form-group { margin-bottom:1rem; }
+  label { display:block;font-size:0.78rem;font-weight:500;color:var(--text2);margin-bottom:0.4rem;letter-spacing:0.03em; }
+  input[type=text],input[type=email],input[type=password],select,textarea {
+    width:100%;padding:0.65rem 0.9rem;background:var(--bg3);border:1px solid var(--border2);
+    border-radius:var(--radius-sm);color:var(--text);font-family:'Sora',sans-serif;font-size:0.88rem;
+    outline:none;transition:border-color 0.2s;
+  }
+  input:focus,select:focus,textarea:focus { border-color:var(--accent); }
+  select option { background:var(--bg2); }
+  .btn { width:100%;padding:0.7rem;border:none;border-radius:var(--radius-sm);font-family:'Sora',sans-serif;font-size:0.9rem;font-weight:600;cursor:pointer;transition:all 0.2s; }
+  .btn-primary { background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff; }
+  .btn-primary:hover { opacity:0.9;transform:translateY(-1px); }
+  .btn-sm { width:auto;padding:0.4rem 0.9rem;font-size:0.8rem;font-weight:500; }
+  .btn-outline { background:transparent;border:1px solid var(--border2);color:var(--text); }
+  .btn-outline:hover { border-color:var(--accent);color:var(--accent); }
+  .btn-danger { background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.3);color:var(--danger); }
+  .btn-success { background:rgba(34,197,94,0.15);border:1px solid rgba(34,197,94,0.3);color:var(--success); }
+  .err { color:var(--danger);font-size:0.78rem;margin-top:0.5rem;text-align:center; }
+  .demo-hint { text-align:center;font-size:0.75rem;color:var(--text3);margin-top:1rem;line-height:1.6; }
+  .demo-hint b { color:var(--text2); }
+
+  /* APP SHELL */
+  #app-screen { display:none;min-height:100vh;flex-direction:column; }
+  
+  /* TOPBAR */
+  .topbar {
+    position:sticky;top:0;z-index:100;
+    background:rgba(10,14,26,0.92);backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--border);
+    padding:0 1.5rem;height:60px;
+    display:flex;align-items:center;justify-content:space-between;
+    gap:1rem;
+  }
+  .topbar-left { display:flex;align-items:center;gap:1rem; }
+  .logo-sm { font-size:1rem;font-weight:700;letter-spacing:-0.02em; }
+  .logo-sm span { color:var(--accent); }
+  .badge-role {
+    font-size:0.65rem;font-weight:600;padding:2px 8px;border-radius:20px;
+    text-transform:uppercase;letter-spacing:0.05em;
+  }
+  .badge-admin { background:rgba(239,68,68,0.15);color:#f87171; }
+  .badge-faculty { background:rgba(79,142,247,0.15);color:#93c5fd; }
+  .badge-student { background:rgba(34,211,165,0.15);color:#6ee7b7; }
+  .topbar-right { display:flex;align-items:center;gap:0.75rem; }
+  .user-info { font-size:0.8rem;color:var(--text2);text-align:right; }
+  .user-info b { display:block;color:var(--text);font-size:0.85rem; }
+  .avatar { width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:0.8rem;font-weight:700;cursor:pointer; }
+  #logout-btn { padding:0.35rem 0.8rem;font-size:0.78rem;background:transparent;border:1px solid var(--border2);color:var(--text2);border-radius:var(--radius-sm);cursor:pointer;font-family:'Sora',sans-serif;transition:all 0.2s; }
+  #logout-btn:hover { border-color:var(--danger);color:var(--danger); }
+
+  /* LAYOUT */
+  .app-body { display:flex;flex:1; }
+  .sidebar {
+    width:220px;min-height:calc(100vh - 60px);
+    background:var(--bg2);border-right:1px solid var(--border);
+    padding:1.25rem 0.75rem;
+    display:flex;flex-direction:column;gap:0.25rem;
+    position:sticky;top:60px;align-self:flex-start;height:calc(100vh - 60px);overflow-y:auto;
+  }
+  .sidebar-section { font-size:0.65rem;font-weight:600;color:var(--text3);letter-spacing:0.1em;text-transform:uppercase;padding:0.6rem 0.75rem 0.3rem; }
+  .nav-item {
+    display:flex;align-items:center;gap:0.6rem;padding:0.55rem 0.75rem;
+    border-radius:var(--radius-sm);cursor:pointer;color:var(--text2);font-size:0.85rem;
+    transition:all 0.15s;border:none;background:transparent;width:100%;text-align:left;font-family:'Sora',sans-serif;
+  }
+  .nav-item:hover { background:var(--bg3);color:var(--text); }
+  .nav-item.active { background:rgba(79,142,247,0.15);color:var(--accent); }
+  .nav-icon { font-size:1rem;width:20px;text-align:center; }
+
+  /* MAIN CONTENT */
+  .main { flex:1;padding:1.75rem;overflow-y:auto;min-height:calc(100vh - 60px); }
+  .page { display:none; }
+  .page.active { display:block; }
+  .page-header { margin-bottom:1.5rem; }
+  .page-header h2 { font-size:1.4rem;font-weight:700;letter-spacing:-0.02em; }
+  .page-header p { font-size:0.85rem;color:var(--text2);margin-top:0.25rem; }
+
+  /* STATS ROW */
+  .stats-row { display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1rem;margin-bottom:1.75rem; }
+  .stat-card { background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.1rem; }
+  .stat-value { font-size:1.6rem;font-weight:700;line-height:1; }
+  .stat-label { font-size:0.75rem;color:var(--text2);margin-top:0.3rem; }
+  .stat-icon { font-size:1.4rem;margin-bottom:0.5rem; }
+
+  /* FILTERS */
+  .filter-bar { display:flex;flex-wrap:wrap;gap:0.6rem;margin-bottom:1.25rem;align-items:center; }
+  .filter-bar select { width:auto;padding:0.45rem 0.75rem;font-size:0.82rem; }
+  .filter-bar input[type=text] { width:auto;flex:1;min-width:160px;padding:0.45rem 0.75rem;font-size:0.82rem; }
+  .filter-bar .btn { width:auto;padding:0.45rem 0.9rem;font-size:0.82rem; }
+
+  /* NOTES GRID */
+  .notes-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem; }
+  .note-card {
+    background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);
+    padding:1.1rem;transition:all 0.2s;cursor:pointer;position:relative;
+  }
+  .note-card:hover { border-color:var(--border2);transform:translateY(-2px);box-shadow:0 12px 30px rgba(0,0,0,0.3); }
+  .note-card-header { display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:0.6rem; }
+  .note-type-badge {
+    font-size:0.65rem;font-weight:600;padding:2px 8px;border-radius:20px;
+    text-transform:uppercase;letter-spacing:0.04em;
+  }
+  .type-pdf { background:rgba(239,68,68,0.15);color:#f87171; }
+  .type-doc { background:rgba(79,142,247,0.15);color:#93c5fd; }
+  .type-ppt { background:rgba(245,158,11,0.15);color:#fcd34d; }
+  .type-img { background:rgba(34,211,165,0.15);color:#6ee7b7; }
+  .type-other { background:rgba(148,163,184,0.15);color:#94a3b8; }
+  .verified-badge { font-size:0.65rem;color:var(--success);display:flex;align-items:center;gap:3px; }
+  .note-title { font-size:0.95rem;font-weight:600;margin-bottom:0.4rem;line-height:1.3; }
+  .note-meta { font-size:0.75rem;color:var(--text2);display:flex;flex-wrap:wrap;gap:0.4rem; }
+  .note-tag { background:var(--bg3);padding:2px 7px;border-radius:20px;font-size:0.68rem;color:var(--text2); }
+  .note-footer { display:flex;justify-content:space-between;align-items:center;margin-top:0.8rem;padding-top:0.7rem;border-top:1px solid var(--border); }
+  .note-uploader { font-size:0.73rem;color:var(--text3); }
+  .note-actions { display:flex;gap:0.4rem; }
+  .icon-btn { width:28px;height:28px;border-radius:6px;border:1px solid var(--border2);background:transparent;color:var(--text2);cursor:pointer;font-size:0.8rem;display:flex;align-items:center;justify-content:center;transition:all 0.2s; }
+  .icon-btn:hover { background:var(--bg3);color:var(--text); }
+
+  /* UPLOAD FORM */
+  .upload-area {
+    border:2px dashed var(--border2);border-radius:var(--radius);
+    padding:2rem;text-align:center;cursor:pointer;transition:all 0.2s;
+    background:var(--bg3);margin-bottom:1rem;
+  }
+  .upload-area:hover,.upload-area.dragover { border-color:var(--accent);background:rgba(79,142,247,0.05); }
+  .upload-area .upload-icon { font-size:2.5rem;margin-bottom:0.5rem; }
+  .upload-area p { color:var(--text2);font-size:0.85rem; }
+  .upload-area span { color:var(--accent);font-weight:500; }
+  .form-row { display:grid;grid-template-columns:1fr 1fr;gap:1rem; }
+  @media(max-width:600px){.form-row{grid-template-columns:1fr}}
+
+  /* TABLE */
+  .data-table { width:100%;border-collapse:collapse;font-size:0.83rem; }
+  .data-table th { text-align:left;padding:0.6rem 0.8rem;font-size:0.72rem;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;border-bottom:1px solid var(--border); }
+  .data-table td { padding:0.7rem 0.8rem;border-bottom:1px solid var(--border);color:var(--text2);vertical-align:middle; }
+  .data-table tr:hover td { background:var(--bg3); }
+  .data-table td:first-child { color:var(--text); }
+
+  /* MODAL */
+  .modal-overlay { display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:200;align-items:center;justify-content:center;padding:1rem; }
+  .modal-overlay.open { display:flex; }
+  .modal { background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius-lg);padding:1.75rem;width:100%;max-width:520px;max-height:90vh;overflow-y:auto; }
+  .modal-header { display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem; }
+  .modal-header h3 { font-size:1.1rem;font-weight:700; }
+  .modal-close { background:transparent;border:none;color:var(--text2);font-size:1.2rem;cursor:pointer;line-height:1; }
+  .modal-close:hover { color:var(--text); }
+
+  /* TOAST */
+  #toast { position:fixed;bottom:1.5rem;right:1.5rem;z-index:999;display:flex;flex-direction:column;gap:0.5rem; }
+  .toast-msg {
+    background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius-sm);
+    padding:0.65rem 1rem;font-size:0.83rem;display:flex;align-items:center;gap:0.5rem;
+    box-shadow:var(--shadow);animation:slideIn 0.3s ease;
+  }
+  .toast-msg.success { border-left:3px solid var(--success); }
+  .toast-msg.error { border-left:3px solid var(--danger); }
+  .toast-msg.info { border-left:3px solid var(--accent); }
+  @keyframes slideIn { from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1} }
+
+  /* EMPTY STATE */
+  .empty-state { text-align:center;padding:3rem 1rem;color:var(--text3); }
+  .empty-state .empty-icon { font-size:3rem;margin-bottom:1rem;opacity:0.5; }
+  .empty-state p { font-size:0.88rem; }
+
+  /* PROGRESS */
+  .progress-wrap { margin-top:0.5rem; }
+  .progress-bar-bg { background:var(--bg3);border-radius:4px;height:6px;overflow:hidden; }
+  .progress-bar { height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:4px;transition:width 0.3s;width:0%; }
+
+  /* PROFILE PAGE */
+  .profile-card { background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;max-width:480px; }
+  .profile-avatar { width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:700;margin-bottom:1rem; }
+
+  /* ADMIN TABLE ACTIONS */
+  .action-row { display:flex;gap:0.4rem;flex-wrap:wrap; }
+
+  /* RESPONSIVE */
+  @media(max-width:768px){
+    .sidebar { display:none; }
+    .topbar { padding:0 1rem; }
+    .main { padding:1rem; }
+    .stats-row { grid-template-columns:1fr 1fr; }
+  }
+
+  /* SEPARATOR */
+  hr.sep { border:none;border-top:1px solid var(--border);margin:1.25rem 0; }
+
+  /* HIGHLIGHT */
+  .highlight { color:var(--accent); }
+  
+  /* CHIP */
+  .chip { display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:0.72rem;font-weight:500; }
+  .chip-blue { background:rgba(79,142,247,0.12);color:var(--accent); }
+  .chip-green { background:rgba(34,197,94,0.12);color:#4ade80; }
+  .chip-amber { background:rgba(245,158,11,0.12);color:#fbbf24; }
+  .chip-red { background:rgba(239,68,68,0.12);color:#f87171; }
+
+  /* SEMESTER TABS */
+  .sem-tabs { display:flex;gap:0.4rem;flex-wrap:wrap;margin-bottom:1rem; }
+  .sem-tab { padding:0.3rem 0.8rem;border-radius:20px;font-size:0.78rem;font-weight:500;cursor:pointer;border:1px solid var(--border2);background:transparent;color:var(--text2);font-family:'Sora',sans-serif;transition:all 0.2s; }
+  .sem-tab.active { background:var(--accent);border-color:var(--accent);color:#fff; }
+</style>
+</head>
+<body>
+
+<!-- AUTH SCREEN -->
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="icon-wrap">📚</div>
+      <h1>NotesBridge</h1>
+      <p>College Notes Sharing Portal</p>
+    </div>
+    <div class="tab-row">
+      <button class="tab-btn active" onclick="switchAuthTab('login')">Sign In</button>
+      <button class="tab-btn" onclick="switchAuthTab('register')">Register</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="login-form">
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="login-email" placeholder="you@college.edu" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="login-pass" placeholder="••••••••" />
+      </div>
+      <button class="btn btn-primary" onclick="doLogin()">Sign In →</button>
+      <p id="login-err" class="err"></p>
+      <div class="demo-hint">
+        <b>Demo Accounts:</b><br>
+        admin@college.edu / admin123 (Admin)<br>
+        prof@college.edu / faculty123 (Faculty)<br>
+        student@college.edu / student123 (Student)
+      </div>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="register-form" style="display:none">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="reg-name" placeholder="Your full name" />
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="reg-email" placeholder="you@college.edu" />
+      </div>
+      <div class="form-group">
+        <label>Role</label>
+        <select id="reg-role">
+          <option value="student">Student</option>
+          <option value="faculty">Faculty</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Department</label>
+        <select id="reg-dept">
+          <option>Computer Science</option>
+          <option>Electronics</option>
+          <option>Mechanical</option>
+          <option>Civil</option>
+          <option>Mathematics</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="reg-pass" placeholder="Min 6 characters" />
+      </div>
+      <button class="btn btn-primary" onclick="doRegister()">Create Account →</button>
+      <p id="reg-err" class="err"></p>
+    </div>
+  </div>
+</div>
+
+<!-- APP SCREEN -->
+<div id="app-screen">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="logo-sm">Notes<span>Bridge</span></div>
+      <span class="badge-role" id="role-badge"></span>
+    </div>
+    <div class="topbar-right">
+      <div class="user-info">
+        <b id="topbar-name"></b>
+        <span id="topbar-dept"></span>
+      </div>
+      <div class="avatar" id="user-avatar"></div>
+      <button id="logout-btn" onclick="doLogout()">Logout</button>
+    </div>
+  </div>
+
+  <div class="app-body">
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="sidebar-section">Main</div>
+      <button class="nav-item active" onclick="showPage('dashboard')" data-page="dashboard">
+        <span class="nav-icon">🏠</span> Dashboard
+      </button>
+      <button class="nav-item" onclick="showPage('browse')" data-page="browse">
+        <span class="nav-icon">📂</span> Browse Notes
+      </button>
+      <button class="nav-item" onclick="showPage('upload')" data-page="upload" id="nav-upload">
+        <span class="nav-icon">⬆️</span> Upload Notes
+      </button>
+      <button class="nav-item" onclick="showPage('mynotes')" data-page="mynotes">
+        <span class="nav-icon">📋</span> My Uploads
+      </button>
+      <div class="sidebar-section">Explore</div>
+      <button class="nav-item" onclick="showPage('subjects')" data-page="subjects">
+        <span class="nav-icon">🎓</span> Subjects
+      </button>
+      <button class="nav-item" onclick="showPage('bookmarks')" data-page="bookmarks">
+        <span class="nav-icon">🔖</span> Bookmarks
+      </button>
+      <div class="sidebar-section" id="admin-section" style="display:none">Admin</div>
+      <button class="nav-item" onclick="showPage('admin')" data-page="admin" id="nav-admin" style="display:none">
+        <span class="nav-icon">⚙️</span> Admin Panel
+      </button>
+      <button class="nav-item" onclick="showPage('moderate')" data-page="moderate" id="nav-moderate" style="display:none">
+        <span class="nav-icon">🛡️</span> Moderation
+      </button>
+      <hr class="sep">
+      <button class="nav-item" onclick="showPage('profile')" data-page="profile">
+        <span class="nav-icon">👤</span> Profile
+      </button>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main">
+
+      <!-- DASHBOARD -->
+      <div class="page active" id="page-dashboard">
+        <div class="page-header">
+          <h2 id="dashboard-greeting">Welcome back! 👋</h2>
+          <p>Here's what's happening on the portal today.</p>
+        </div>
+        <div class="stats-row" id="stats-row"></div>
+        <h3 style="font-size:1rem;font-weight:600;margin-bottom:0.8rem;">Recent Uploads</h3>
+        <div class="notes-grid" id="recent-notes-grid"></div>
+      </div>
+
+      <!-- BROWSE NOTES -->
+      <div class="page" id="page-browse">
+        <div class="page-header">
+          <h2>Browse Notes</h2>
+          <p>Search and filter notes by subject, semester, or keyword.</p>
+        </div>
+        <div class="filter-bar">
+          <input type="text" id="search-input" placeholder="🔍  Search notes..." oninput="renderBrowse()" />
+          <select id="filter-sem" onchange="renderBrowse()">
+            <option value="">All Semesters</option>
+            <option>Sem 1</option><option>Sem 2</option><option>Sem 3</option>
+            <option>Sem 4</option><option>Sem 5</option><option>Sem 6</option>
+            <option>Sem 7</option><option>Sem 8</option>
+          </select>
+          <select id="filter-subject" onchange="renderBrowse()">
+            <option value="">All Subjects</option>
+          </select>
+          <select id="filter-type" onchange="renderBrowse()">
+            <option value="">All Types</option>
+            <option>PDF</option><option>DOC</option><option>PPT</option><option>IMG</option>
+          </select>
+          <select id="filter-sort" onchange="renderBrowse()">
+            <option value="new">Newest First</option>
+            <option value="old">Oldest First</option>
+            <option value="name">Name A–Z</option>
+            <option value="downloads">Most Downloaded</option>
+          </select>
+        </div>
+        <div class="notes-grid" id="browse-grid"></div>
+      </div>
+
+      <!-- UPLOAD -->
+      <div class="page" id="page-upload">
+        <div class="page-header">
+          <h2>Upload Notes</h2>
+          <p>Share your study materials with the college community.</p>
+        </div>
+        <div style="max-width:560px">
+          <div class="upload-area" id="upload-area" onclick="document.getElementById('file-input').click()"
+            ondragover="event.preventDefault();this.classList.add('dragover')"
+            ondragleave="this.classList.remove('dragover')"
+            ondrop="handleDrop(event)">
+            <div class="upload-icon">📁</div>
+            <p><span>Click to browse</span> or drag &amp; drop files here</p>
+            <p style="font-size:0.75rem;margin-top:0.3rem;color:var(--text3)">PDF, DOC, PPT, Images — Max 10MB</p>
+            <input type="file" id="file-input" style="display:none" onchange="handleFileSelect(event)" multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.png,.jpg,.jpeg" />
+          </div>
+          <div id="file-list" style="margin-bottom:1rem"></div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Note Title *</label>
+              <input type="text" id="up-title" placeholder="e.g. Unit 3 - Linked Lists" />
+            </div>
+            <div class="form-group">
+              <label>Subject *</label>
+              <select id="up-subject">
+                <option>Data Structures</option><option>Algorithms</option>
+                <option>DBMS</option><option>Operating Systems</option>
+                <option>Computer Networks</option><option>Software Engineering</option>
+                <option>Mathematics I</option><option>Mathematics II</option>
+                <option>Digital Electronics</option><option>Microprocessors</option>
+                <option>Physics</option><option>Chemistry</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Semester *</label>
+              <select id="up-sem">
+                <option>Sem 1</option><option>Sem 2</option><option>Sem 3</option>
+                <option>Sem 4</option><option>Sem 5</option><option>Sem 6</option>
+                <option>Sem 7</option><option>Sem 8</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Department</label>
+              <select id="up-dept">
+                <option>Computer Science</option><option>Electronics</option>
+                <option>Mechanical</option><option>Civil</option><option>Mathematics</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Description</label>
+            <textarea id="up-desc" rows="3" placeholder="Brief description of the content..."></textarea>
+          </div>
+          <div class="form-group">
+            <label>Tags (comma-separated)</label>
+            <input type="text" id="up-tags" placeholder="e.g. arrays, sorting, exam prep" />
+          </div>
+          <div class="progress-wrap" id="upload-progress-wrap" style="display:none">
+            <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text2);margin-bottom:0.3rem">
+              <span>Uploading...</span><span id="progress-pct">0%</span>
+            </div>
+            <div class="progress-bar-bg"><div class="progress-bar" id="progress-bar"></div></div>
+          </div>
+          <button class="btn btn-primary" onclick="doUpload()" style="margin-top:0.5rem">Upload Notes ⬆</button>
+        </div>
+      </div>
+
+      <!-- MY NOTES -->
+      <div class="page" id="page-mynotes">
+        <div class="page-header">
+          <h2>My Uploads</h2>
+          <p>Manage the notes you have uploaded.</p>
+        </div>
+        <div id="my-notes-container"></div>
+      </div>
+
+      <!-- SUBJECTS -->
+      <div class="page" id="page-subjects">
+        <div class="page-header">
+          <h2>Subjects</h2>
+          <p>Browse notes organized by subject and semester.</p>
+        </div>
+        <div class="sem-tabs" id="sem-tabs"></div>
+        <div class="notes-grid" id="subject-grid"></div>
+      </div>
+
+      <!-- BOOKMARKS -->
+      <div class="page" id="page-bookmarks">
+        <div class="page-header">
+          <h2>Bookmarks</h2>
+          <p>Notes you have saved for quick access.</p>
+        </div>
+        <div class="notes-grid" id="bookmarks-grid"></div>
+      </div>
+
+      <!-- ADMIN PANEL -->
+      <div class="page" id="page-admin">
+        <div class="page-header">
+          <h2>Admin Panel</h2>
+          <p>Manage users, notes, and system settings.</p>
+        </div>
+        <div class="stats-row" id="admin-stats"></div>
+        <h3 style="font-size:1rem;font-weight:600;margin-bottom:0.8rem;">All Users</h3>
+        <div style="overflow-x:auto;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:0">
+          <table class="data-table" id="users-table">
+            <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Dept</th><th>Joined</th><th>Actions</th></tr></thead>
+            <tbody id="users-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- MODERATION -->
+      <div class="page" id="page-moderate">
+        <div class="page-header">
+          <h2>Content Moderation</h2>
+          <p>Review and approve student-uploaded notes before they go live.</p>
+        </div>
+        <div id="moderation-container"></div>
+      </div>
+
+      <!-- PROFILE -->
+      <div class="page" id="page-profile">
+        <div class="page-header">
+          <h2>My Profile</h2>
+          <p>View and update your account information.</p>
+        </div>
+        <div class="profile-card">
+          <div class="profile-avatar" id="profile-avatar"></div>
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="profile-name" />
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="profile-email" readonly style="opacity:0.6" />
+          </div>
+          <div class="form-group">
+            <label>Department</label>
+            <input type="text" id="profile-dept" />
+          </div>
+          <div class="form-group">
+            <label>Role</label>
+            <input type="text" id="profile-role" readonly style="opacity:0.6" />
+          </div>
+          <button class="btn btn-primary" style="max-width:200px" onclick="saveProfile()">Save Changes</button>
+        </div>
+      </div>
+
+    </div><!-- /main -->
+  </div><!-- /app-body -->
+</div><!-- /app-screen -->
+
+<!-- NOTE DETAIL MODAL -->
+<div class="modal-overlay" id="note-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modal-title">Note Details</h3>
+      <button class="modal-close" onclick="closeModal('note-modal')">✕</button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+// ============================================================
+//  DATA LAYER
+// ============================================================
+const USERS = [
+  {id:'u1',name:'Admin User',email:'admin@college.edu',pass:'admin123',role:'admin',dept:'Administration',joined:'2024-01-10'},
+  {id:'u2',name:'Prof. Sharma',email:'prof@college.edu',pass:'faculty123',role:'faculty',dept:'Computer Science',joined:'2024-01-15'},
+  {id:'u3',name:'Rahul Kumar',email:'student@college.edu',pass:'student123',role:'student',dept:'Computer Science',joined:'2024-02-01'},
+  {id:'u4',name:'Priya Patel',email:'priya@college.edu',pass:'priya123',role:'student',dept:'Electronics',joined:'2024-02-10'},
+  {id:'u5',name:'Dr. Reddy',email:'reddy@college.edu',pass:'reddy123',role:'faculty',dept:'Mathematics',joined:'2024-01-20'},
+];
+
+const NOTES = [
+  {id:'n1',title:'Data Structures - Complete Notes',subject:'Data Structures',semester:'Sem 3',dept:'Computer Science',type:'PDF',desc:'Comprehensive notes covering arrays, linked lists, trees, graphs and sorting algorithms.',tags:['arrays','trees','graphs'],uploader:'u2',uploaderName:'Prof. Sharma',verified:true,status:'approved',downloads:142,date:'2024-03-15',size:'2.4 MB',bookmarks:[]},
+  {id:'n2',title:'DBMS Unit 2 - Normalization',subject:'DBMS',semester:'Sem 4',dept:'Computer Science',type:'PDF',desc:'Detailed notes on 1NF, 2NF, 3NF and BCNF with solved examples.',tags:['normalization','SQL','design'],uploader:'u2',uploaderName:'Prof. Sharma',verified:true,status:'approved',downloads:89,date:'2024-03-20',size:'1.8 MB',bookmarks:[]},
+  {id:'n3',title:'OS Concepts - Process Management',subject:'Operating Systems',semester:'Sem 5',dept:'Computer Science',type:'PPT',desc:'Slides on process scheduling, deadlock, and memory management.',tags:['scheduling','deadlock'],uploader:'u3',uploaderName:'Rahul Kumar',verified:false,status:'approved',downloads:67,date:'2024-03-22',size:'3.1 MB',bookmarks:[]},
+  {id:'n4',title:'Computer Networks - TCP/IP',subject:'Computer Networks',semester:'Sem 5',dept:'Computer Science',type:'DOC',desc:'TCP/IP model layers with protocol details.',tags:['TCP','IP','protocols'],uploader:'u2',uploaderName:'Prof. Sharma',verified:true,status:'approved',downloads:54,date:'2024-04-01',size:'1.2 MB',bookmarks:[]},
+  {id:'n5',title:'Mathematics II - Integration',subject:'Mathematics II',semester:'Sem 2',dept:'Computer Science',type:'PDF',desc:'Integration techniques, definite integrals and applications.',tags:['calculus','integration'],uploader:'u5',uploaderName:'Dr. Reddy',verified:true,status:'approved',downloads:112,date:'2024-04-05',size:'2.0 MB',bookmarks:[]},
+  {id:'n6',title:'Digital Electronics - Logic Gates',subject:'Digital Electronics',semester:'Sem 3',dept:'Electronics',type:'PDF',desc:'Boolean algebra, logic gates, Karnaugh maps.',tags:['logic','gates','boolean'],uploader:'u4',uploaderName:'Priya Patel',verified:false,status:'pending',downloads:0,date:'2024-04-08',size:'1.5 MB',bookmarks:[]},
+  {id:'n7',title:'Algorithms - Dynamic Programming',subject:'Algorithms',semester:'Sem 4',dept:'Computer Science',type:'PDF',desc:'DP concepts with classic problems: Knapsack, LCS, Matrix Chain.',tags:['DP','optimization'],uploader:'u3',uploaderName:'Rahul Kumar',verified:false,status:'approved',downloads:78,date:'2024-04-10',size:'2.2 MB',bookmarks:[]},
+  {id:'n8',title:'Software Engineering - SDLC Models',subject:'Software Engineering',semester:'Sem 6',dept:'Computer Science',type:'PPT',desc:'Waterfall, Agile, Spiral and RAD models compared.',tags:['SDLC','Agile','Waterfall'],uploader:'u2',uploaderName:'Prof. Sharma',verified:true,status:'approved',downloads:95,date:'2024-04-12',size:'4.0 MB',bookmarks:[]},
+];
+
+let currentUser = null;
+let bookmarks = JSON.parse(localStorage.getItem('nb_bookmarks')||'[]');
+let allNotes = JSON.parse(localStorage.getItem('nb_notes')||JSON.stringify(NOTES));
+let allUsers = JSON.parse(localStorage.getItem('nb_users')||JSON.stringify(USERS));
+let selectedFiles = [];
+
+// ============================================================
+//  HELPERS
+// ============================================================
+function saveData(){
+  localStorage.setItem('nb_notes',JSON.stringify(allNotes));
+  localStorage.setItem('nb_users',JSON.stringify(allUsers));
+  localStorage.setItem('nb_bookmarks',JSON.stringify(bookmarks));
+}
+function showToast(msg,type='info'){
+  const t=document.getElementById('toast');
+  const el=document.createElement('div');
+  el.className=`toast-msg ${type}`;
+  const icons={success:'✅',error:'❌',info:'ℹ️'};
+  el.innerHTML=`<span>${icons[type]||'ℹ️'}</span>${msg}`;
+  t.appendChild(el);
+  setTimeout(()=>el.remove(),3200);
+}
+function genId(){return 'n'+Date.now();}
+function formatDate(d){return new Date(d).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});}
+function typeClass(t){const m={PDF:'type-pdf',DOC:'type-doc',DOCX:'type-doc',PPT:'type-ppt',PPTX:'type-ppt',IMG:'type-img'};return m[t?.toUpperCase()]||'type-other';}
+function initials(name){return name.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+
+// ============================================================
+//  AUTH
+// ============================================================
+function switchAuthTab(tab){
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',(i===(tab==='login'?0:1))));
+  document.getElementById('login-form').style.display=tab==='login'?'block':'none';
+  document.getElementById('register-form').style.display=tab==='register'?'block':'none';
+}
+function doLogin(){
+  const email=document.getElementById('login-email').value.trim().toLowerCase();
+  const pass=document.getElementById('login-pass').value;
+  const user=allUsers.find(u=>u.email.toLowerCase()===email&&u.pass===pass);
+  if(!user){document.getElementById('login-err').textContent='Invalid email or password.';return;}
+  currentUser=user;
+  document.getElementById('login-err').textContent='';
+  startApp();
+}
+function doRegister(){
+  const name=document.getElementById('reg-name').value.trim();
+  const email=document.getElementById('reg-email').value.trim().toLowerCase();
+  const role=document.getElementById('reg-role').value;
+  const dept=document.getElementById('reg-dept').value;
+  const pass=document.getElementById('reg-pass').value;
+  if(!name||!email||!pass){document.getElementById('reg-err').textContent='All fields are required.';return;}
+  if(pass.length<6){document.getElementById('reg-err').textContent='Password must be at least 6 characters.';return;}
+  if(allUsers.find(u=>u.email.toLowerCase()===email)){document.getElementById('reg-err').textContent='Email already registered.';return;}
+  const nu={id:'u'+Date.now(),name,email,pass,role,dept,joined:new Date().toISOString().split('T')[0]};
+  allUsers.push(nu);
+  saveData();
+  document.getElementById('reg-err').textContent='';
+  showToast('Account created! Please sign in.','success');
+  switchAuthTab('login');
+  document.getElementById('login-email').value=email;
+}
+function doLogout(){
+  currentUser=null;
+  document.getElementById('app-screen').style.display='none';
+  document.getElementById('auth-screen').style.display='flex';
+  showToast('Signed out successfully.','info');
+}
+
+// ============================================================
+//  APP BOOT
+// ============================================================
+function startApp(){
+  document.getElementById('auth-screen').style.display='none';
+  document.getElementById('app-screen').style.display='flex';
+  const u=currentUser;
+  // topbar
+  document.getElementById('topbar-name').textContent=u.name;
+  document.getElementById('topbar-dept').textContent=u.dept;
+  document.getElementById('user-avatar').textContent=initials(u.name);
+  const rb=document.getElementById('role-badge');
+  rb.textContent=u.role.charAt(0).toUpperCase()+u.role.slice(1);
+  rb.className='badge-role badge-'+u.role;
+  // admin/faculty visibility
+  const isPriv=u.role==='admin'||u.role==='faculty';
+  document.getElementById('admin-section').style.display=u.role==='admin'?'block':'none';
+  document.getElementById('nav-admin').style.display=u.role==='admin'?'flex':'none';
+  document.getElementById('nav-moderate').style.display=isPriv?'flex':'none';
+  // profile
+  document.getElementById('profile-name').value=u.name;
+  document.getElementById('profile-email').value=u.email;
+  document.getElementById('profile-dept').value=u.dept;
+  document.getElementById('profile-role').value=u.role.charAt(0).toUpperCase()+u.role.slice(1);
+  document.getElementById('profile-avatar').textContent=initials(u.name);
+  showPage('dashboard');
+}
+
+// ============================================================
+//  NAVIGATION
+// ============================================================
+function showPage(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.page===page));
+  document.getElementById('page-'+page).classList.add('active');
+  const renders={
+    dashboard:renderDashboard,browse:renderBrowse,
+    mynotes:renderMyNotes,subjects:renderSubjects,
+    bookmarks:renderBookmarks,admin:renderAdmin,
+    moderate:renderModerate
+  };
+  if(renders[page]) renders[page]();
+}
+
+// ============================================================
+//  NOTE CARD
+// ============================================================
+function noteCard(n,opts={}){
+  const isBookmarked=bookmarks.includes(n.id);
+  const canDelete=currentUser.role==='admin'||n.uploader===currentUser.id;
+  const canVerify=currentUser.role==='faculty'||currentUser.role==='admin';
+  return `<div class="note-card" onclick="openNote('${n.id}')">
+    <div class="note-card-header">
+      <span class="note-type-badge ${typeClass(n.type)}">${n.type}</span>
+      ${n.verified?'<span class="verified-badge">✅ Verified</span>':''}
+    </div>
+    <div class="note-title">${n.title}</div>
+    <div class="note-meta">
+      <span class="note-tag">📚 ${n.subject}</span>
+      <span class="note-tag">📅 ${n.semester}</span>
+      <span class="note-tag">🏛 ${n.dept}</span>
+    </div>
+    ${n.tags&&n.tags.length?`<div style="margin-top:0.5rem;display:flex;flex-wrap:wrap;gap:4px">${n.tags.map(t=>`<span class="chip chip-blue">${t}</span>`).join('')}</div>`:''}
+    <div class="note-footer">
+      <span class="note-uploader">by ${n.uploaderName} • ${formatDate(n.date)}</span>
+      <div class="note-actions" onclick="event.stopPropagation()">
+        <button class="icon-btn" title="Bookmark" onclick="toggleBookmark('${n.id}')">${isBookmarked?'🔖':'🏷'}</button>
+        <button class="icon-btn" title="Download" onclick="downloadNote('${n.id}')">⬇</button>
+        ${canVerify&&!n.verified?`<button class="icon-btn" title="Verify" onclick="verifyNote('${n.id}')">✅</button>`:''}
+        ${canDelete?`<button class="icon-btn" title="Delete" onclick="deleteNote('${n.id}')" style="color:var(--danger)">🗑</button>`:''}
+      </div>
+    </div>
+  </div>`;
+}
+
+// ============================================================
+//  DASHBOARD
+// ============================================================
+function renderDashboard(){
+  const u=currentUser;
+  document.getElementById('dashboard-greeting').textContent=`Welcome back, ${u.name.split(' ')[0]}! 👋`;
+  const approved=allNotes.filter(n=>n.status==='approved');
+  const myUploads=allNotes.filter(n=>n.uploader===u.id);
+  const pending=allNotes.filter(n=>n.status==='pending');
+  const totalDL=approved.reduce((s,n)=>s+n.downloads,0);
+  const stats=[
+    {icon:'📄',value:approved.length,label:'Total Notes'},
+    {icon:'⬆️',value:myUploads.length,label:'My Uploads'},
+    {icon:'⬇️',value:totalDL,label:'Total Downloads'},
+    {icon:'🔖',value:bookmarks.length,label:'Bookmarks'},
+  ];
+  if(u.role==='admin'||u.role==='faculty') stats.push({icon:'⏳',value:pending.length,label:'Pending Review'});
+  document.getElementById('stats-row').innerHTML=stats.map(s=>`
+    <div class="stat-card">
+      <div class="stat-icon">${s.icon}</div>
+      <div class="stat-value">${s.value}</div>
+      <div class="stat-label">${s.label}</div>
+    </div>`).join('');
+  const recent=[...approved].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,6);
+  document.getElementById('recent-notes-grid').innerHTML=recent.length
+    ?recent.map(n=>noteCard(n)).join('')
+    :`<div class="empty-state"><div class="empty-icon">📭</div><p>No notes yet.</p></div>`;
+}
+
+// ============================================================
+//  BROWSE
+// ============================================================
+function renderBrowse(){
+  const q=document.getElementById('search-input').value.toLowerCase();
+  const sem=document.getElementById('filter-sem').value;
+  const subj=document.getElementById('filter-subject').value;
+  const type=document.getElementById('filter-type').value;
+  const sort=document.getElementById('filter-sort').value;
+  // populate subject dropdown
+  const subjects=[...new Set(allNotes.map(n=>n.subject))].sort();
+  const sd=document.getElementById('filter-subject');
+  if(sd.options.length<=1){subjects.forEach(s=>{const o=document.createElement('option');o.value=s;o.textContent=s;sd.appendChild(o);});}
+  let notes=allNotes.filter(n=>n.status==='approved');
+  if(q) notes=notes.filter(n=>n.title.toLowerCase().includes(q)||n.subject.toLowerCase().includes(q)||(n.tags&&n.tags.some(t=>t.toLowerCase().includes(q))));
+  if(sem) notes=notes.filter(n=>n.semester===sem);
+  if(subj) notes=notes.filter(n=>n.subject===subj);
+  if(type) notes=notes.filter(n=>n.type.toUpperCase()===type.toUpperCase());
+  const sorts={new:(a,b)=>new Date(b.date)-new Date(a.date),old:(a,b)=>new Date(a.date)-new Date(b.date),name:(a,b)=>a.title.localeCompare(b.title),downloads:(a,b)=>b.downloads-a.downloads};
+  notes.sort(sorts[sort]||sorts.new);
+  document.getElementById('browse-grid').innerHTML=notes.length
+    ?notes.map(n=>noteCard(n)).join('')
+    :`<div class="empty-state"><div class="empty-icon">🔍</div><p>No notes match your search.</p></div>`;
+}
+
+// ============================================================
+//  FILE UPLOAD
+// ============================================================
+function handleFileSelect(e){selectedFiles=Array.from(e.target.files);renderFileList();}
+function handleDrop(e){e.preventDefault();document.getElementById('upload-area').classList.remove('dragover');selectedFiles=Array.from(e.dataTransfer.files);renderFileList();}
+function renderFileList(){
+  const el=document.getElementById('file-list');
+  if(!selectedFiles.length){el.innerHTML='';return;}
+  el.innerHTML=selectedFiles.map(f=>`
+    <div style="display:flex;align-items:center;gap:8px;padding:0.5rem 0.75rem;background:var(--bg3);border-radius:var(--radius-sm);margin-bottom:4px;font-size:0.83rem">
+      <span>📄</span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${f.name}</span>
+      <span style="color:var(--text3)">${(f.size/1024/1024).toFixed(1)} MB</span>
+    </div>`).join('');
+}
+function getFileType(name){
+  const ext=name.split('.').pop().toUpperCase();
+  if(['PDF'].includes(ext)) return 'PDF';
+  if(['DOC','DOCX'].includes(ext)) return 'DOC';
+  if(['PPT','PPTX'].includes(ext)) return 'PPT';
+  if(['PNG','JPG','JPEG','GIF'].includes(ext)) return 'IMG';
+  return 'OTHER';
+}
+function doUpload(){
+  const title=document.getElementById('up-title').value.trim();
+  const subject=document.getElementById('up-subject').value;
+  const sem=document.getElementById('up-sem').value;
+  const dept=document.getElementById('up-dept').value;
+  const desc=document.getElementById('up-desc').value.trim();
+  const tags=document.getElementById('up-tags').value.split(',').map(t=>t.trim()).filter(Boolean);
+  if(!title){showToast('Please enter a title.','error');return;}
+  const type=selectedFiles.length?getFileType(selectedFiles[0].name):'PDF';
+  const size=selectedFiles.length?`${(selectedFiles[0].size/1024/1024).toFixed(1)} MB`:'N/A';
+  // simulate progress
+  document.getElementById('upload-progress-wrap').style.display='block';
+  let p=0;const iv=setInterval(()=>{
+    p+=Math.random()*15+5;if(p>=100){p=100;clearInterval(iv);
+      // actually save
+      const note={
+        id:genId(),title,subject,semester:sem,dept,type,desc,tags,
+        uploader:currentUser.id,uploaderName:currentUser.name,
+        verified:currentUser.role==='faculty'||currentUser.role==='admin',
+        status:currentUser.role==='student'?'pending':'approved',
+        downloads:0,date:new Date().toISOString().split('T')[0],size,bookmarks:[]
+      };
+      allNotes.push(note);saveData();
+      document.getElementById('upload-progress-wrap').style.display='none';
+      document.getElementById('progress-bar').style.width='0%';
+      document.getElementById('up-title').value='';
+      document.getElementById('up-desc').value='';
+      document.getElementById('up-tags').value='';
+      selectedFiles=[];document.getElementById('file-list').innerHTML='';
+      document.getElementById('file-input').value='';
+      showToast(currentUser.role==='student'?'Note submitted for review!':'Note published successfully!','success');
+    }
+    document.getElementById('progress-bar').style.width=p+'%';
+    document.getElementById('progress-pct').textContent=Math.round(p)+'%';
+  },150);
+}
+
+// ============================================================
+//  MY NOTES
+// ============================================================
+function renderMyNotes(){
+  const mine=allNotes.filter(n=>n.uploader===currentUser.id);
+  const el=document.getElementById('my-notes-container');
+  if(!mine.length){el.innerHTML=`<div class="empty-state"><div class="empty-icon">📭</div><p>You haven't uploaded any notes yet.</p></div>`;return;}
+  el.innerHTML=`<div style="overflow-x:auto;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius)"><table class="data-table">
+    <thead><tr><th>Title</th><th>Subject</th><th>Semester</th><th>Type</th><th>Status</th><th>Downloads</th><th>Date</th><th>Actions</th></tr></thead>
+    <tbody>${mine.map(n=>`<tr>
+      <td>${n.title}</td><td>${n.subject}</td><td>${n.semester}</td>
+      <td><span class="note-type-badge ${typeClass(n.type)}">${n.type}</span></td>
+      <td><span class="chip ${n.status==='approved'?'chip-green':n.status==='pending'?'chip-amber':'chip-red'}">${n.status}</span></td>
+      <td>${n.downloads}</td><td>${formatDate(n.date)}</td>
+      <td><div class="action-row">
+        <button class="btn btn-sm btn-outline" onclick="openNote('${n.id}')">View</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteNote('${n.id}');renderMyNotes()">Delete</button>
+      </div></td>
+    </tr>`).join('')}</tbody>
+  </table></div>`;
+}
+
+// ============================================================
+//  SUBJECTS PAGE
+// ============================================================
+function renderSubjects(){
+  const sems=[...new Set(allNotes.filter(n=>n.status==='approved').map(n=>n.semester))].sort();
+  const tabsEl=document.getElementById('sem-tabs');
+  if(!tabsEl.innerHTML){
+    tabsEl.innerHTML=['All',...sems].map((s,i)=>`<button class="sem-tab${i===0?' active':''}" onclick="filterBySem('${s}',this)">${s}</button>`).join('');
+  }
+  filterBySem('All',tabsEl.querySelector('.active'));
+}
+function filterBySem(sem,btn){
+  document.querySelectorAll('.sem-tab').forEach(t=>t.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  let notes=allNotes.filter(n=>n.status==='approved');
+  if(sem!=='All') notes=notes.filter(n=>n.semester===sem);
+  document.getElementById('subject-grid').innerHTML=notes.length
+    ?notes.map(n=>noteCard(n)).join('')
+    :`<div class="empty-state"><div class="empty-icon">📭</div><p>No notes for this semester.</p></div>`;
+}
+
+// ============================================================
+//  BOOKMARKS
+// ============================================================
+function toggleBookmark(id){
+  if(bookmarks.includes(id)) bookmarks=bookmarks.filter(b=>b!==id);
+  else bookmarks.push(id);
+  saveData();showToast(bookmarks.includes(id)?'Bookmarked!':'Bookmark removed.','info');
+  // re-render current page
+  renderBrowse();
+}
+function renderBookmarks(){
+  const bm=allNotes.filter(n=>bookmarks.includes(n.id));
+  document.getElementById('bookmarks-grid').innerHTML=bm.length
+    ?bm.map(n=>noteCard(n)).join('')
+    :`<div class="empty-state"><div class="empty-icon">🔖</div><p>No bookmarks yet. Bookmark notes to find them here.</p></div>`;
+}
+
+// ============================================================
+//  DOWNLOAD & VERIFY & DELETE
+// ============================================================
+function downloadNote(id){
+  const n=allNotes.find(x=>x.id===id);if(!n)return;
+  n.downloads++;saveData();
+  showToast(`Downloading "${n.title}"...`,'success');
+  // Simulate a download
+  const blob=new Blob([`NotesBridge Portal\n\nTitle: ${n.title}\nSubject: ${n.subject}\nSemester: ${n.semester}\nUploaded by: ${n.uploaderName}\nDate: ${n.date}\n\n${n.desc}\n\nTags: ${(n.tags||[]).join(', ')}\n\n[This is a simulated download. In production, the actual file would be served from the server.]`],{type:'text/plain'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download=n.title.replace(/[^a-z0-9]/gi,'_')+'.txt';a.click();
+}
+function verifyNote(id){
+  const n=allNotes.find(x=>x.id===id);if(!n)return;
+  n.verified=true;n.status='approved';saveData();
+  showToast('Note verified and published!','success');
+  renderBrowse();
+}
+function deleteNote(id){
+  if(!confirm('Delete this note?'))return;
+  const idx=allNotes.findIndex(x=>x.id===id);
+  if(idx>-1){allNotes.splice(idx,1);saveData();showToast('Note deleted.','info');}
+  renderBrowse();renderDashboard();
+}
+
+// ============================================================
+//  NOTE DETAIL MODAL
+// ============================================================
+function openNote(id){
+  const n=allNotes.find(x=>x.id===id);if(!n)return;
+  document.getElementById('modal-title').textContent=n.title;
+  document.getElementById('modal-body').innerHTML=`
+    <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-bottom:1rem">
+      <span class="note-type-badge ${typeClass(n.type)}">${n.type}</span>
+      ${n.verified?'<span class="chip chip-green">✅ Verified</span>':'<span class="chip chip-amber">⏳ Unverified</span>'}
+      <span class="chip ${n.status==='approved'?'chip-green':n.status==='pending'?'chip-amber':'chip-red'}">${n.status}</span>
+    </div>
+    <p style="color:var(--text2);font-size:0.87rem;margin-bottom:1rem;line-height:1.7">${n.desc||'No description provided.'}</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem 1rem;margin-bottom:1rem;font-size:0.83rem">
+      <div><span style="color:var(--text3)">Subject</span><br><b>${n.subject}</b></div>
+      <div><span style="color:var(--text3)">Semester</span><br><b>${n.semester}</b></div>
+      <div><span style="color:var(--text3)">Department</span><br><b>${n.dept}</b></div>
+      <div><span style="color:var(--text3)">File Size</span><br><b>${n.size}</b></div>
+      <div><span style="color:var(--text3)">Uploaded By</span><br><b>${n.uploaderName}</b></div>
+      <div><span style="color:var(--text3)">Downloads</span><br><b>${n.downloads}</b></div>
+    </div>
+    ${n.tags&&n.tags.length?`<div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:1rem">${n.tags.map(t=>`<span class="chip chip-blue">${t}</span>`).join('')}</div>`:''}
+    <div style="display:flex;gap:0.6rem;flex-wrap:wrap">
+      <button class="btn btn-primary btn-sm" onclick="downloadNote('${n.id}');closeModal('note-modal')">⬇ Download</button>
+      <button class="btn btn-outline btn-sm" onclick="toggleBookmark('${n.id}')">🔖 ${bookmarks.includes(n.id)?'Remove Bookmark':'Bookmark'}</button>
+      ${(currentUser.role==='faculty'||currentUser.role==='admin')&&!n.verified?`<button class="btn btn-success btn-sm" onclick="verifyNote('${n.id}');renderDashboard()">✅ Verify</button>`:''}
+    </div>`;
+  document.getElementById('note-modal').classList.add('open');
+}
+
+// ============================================================
+//  ADMIN
+// ============================================================
+function renderAdmin(){
+  const stats=[
+    {icon:'👥',value:allUsers.length,label:'Total Users'},
+    {icon:'📄',value:allNotes.length,label:'Total Notes'},
+    {icon:'⏳',value:allNotes.filter(n=>n.status==='pending').length,label:'Pending Review'},
+    {icon:'✅',value:allNotes.filter(n=>n.verified).length,label:'Verified Notes'},
+  ];
+  document.getElementById('admin-stats').innerHTML=stats.map(s=>`
+    <div class="stat-card"><div class="stat-icon">${s.icon}</div><div class="stat-value">${s.value}</div><div class="stat-label">${s.label}</div></div>`).join('');
+  document.getElementById('users-tbody').innerHTML=allUsers.map(u=>`<tr>
+    <td>${u.name}</td><td style="font-family:'JetBrains Mono',monospace;font-size:0.78rem">${u.email}</td>
+    <td><span class="badge-role badge-${u.role}" style="display:inline-block">${u.role}</span></td>
+    <td>${u.dept}</td><td>${formatDate(u.joined)}</td>
+    <td><div class="action-row">
+      ${u.id!==currentUser.id?`<button class="btn btn-sm btn-danger" onclick="deleteUser('${u.id}')">Remove</button>`:'<span style="font-size:0.75rem;color:var(--text3)">(you)</span>'}
+    </div></td>
+  </tr>`).join('');
+}
+function deleteUser(id){
+  if(!confirm('Remove this user?'))return;
+  const idx=allUsers.findIndex(u=>u.id===id);
+  if(idx>-1){allUsers.splice(idx,1);saveData();showToast('User removed.','info');renderAdmin();}
+}
+
+// ============================================================
+//  MODERATION
+// ============================================================
+function renderModerate(){
+  const pending=allNotes.filter(n=>n.status==='pending');
+  const el=document.getElementById('moderation-container');
+  if(!pending.length){el.innerHTML=`<div class="empty-state"><div class="empty-icon">🛡️</div><p>No notes pending review. All clear!</p></div>`;return;}
+  el.innerHTML=`<div style="overflow-x:auto;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius)"><table class="data-table">
+    <thead><tr><th>Title</th><th>Subject</th><th>Semester</th><th>Submitted By</th><th>Date</th><th>Actions</th></tr></thead>
+    <tbody>${pending.map(n=>`<tr>
+      <td>${n.title}</td><td>${n.subject}</td><td>${n.semester}</td>
+      <td>${n.uploaderName}</td><td>${formatDate(n.date)}</td>
+      <td><div class="action-row">
+        <button class="btn btn-sm btn-success" onclick="approveNote('${n.id}')">Approve</button>
+        <button class="btn btn-sm btn-danger" onclick="rejectNote('${n.id}')">Reject</button>
+        <button class="btn btn-sm btn-outline" onclick="openNote('${n.id}')">Preview</button>
+      </div></td>
+    </tr>`).join('')}</tbody>
+  </table></div>`;
+}
+function approveNote(id){
+  const n=allNotes.find(x=>x.id===id);if(!n)return;
+  n.status='approved';n.verified=true;saveData();
+  showToast('Note approved and published!','success');renderModerate();renderDashboard();
+}
+function rejectNote(id){
+  const n=allNotes.find(x=>x.id===id);if(!n)return;
+  n.status='rejected';saveData();
+  showToast('Note rejected.','info');renderModerate();
+}
+
+// ============================================================
+//  PROFILE
+// ============================================================
+function saveProfile(){
+  const name=document.getElementById('profile-name').value.trim();
+  const dept=document.getElementById('profile-dept').value.trim();
+  if(!name){showToast('Name cannot be empty.','error');return;}
+  const u=allUsers.find(x=>x.id===currentUser.id);
+  if(u){u.name=name;u.dept=dept;currentUser.name=name;currentUser.dept=dept;}
+  document.getElementById('topbar-name').textContent=name;
+  document.getElementById('topbar-dept').textContent=dept;
+  document.getElementById('user-avatar').textContent=initials(name);
+  document.getElementById('profile-avatar').textContent=initials(name);
+  saveData();showToast('Profile updated!','success');
+}
+
+// ============================================================
+//  CLOSE MODAL ON OVERLAY CLICK
+// ============================================================
+document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');}));
+</script>
+</body>
+</html>
